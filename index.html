@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlennWorks — Local-First Browser Utilities</title>
+  <meta name="description" content="Lightweight, 100% local-first Chrome extensions for financial tables, seller CSVs, and spreadsheet workflows. No servers, no tracking." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --fin: #2563eb;
+      --fin-soft: #eff6ff;
+      --etsy: #ea580c;
+      --etsy-soft: #fff7ed;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #1e293b;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 8px;
+      height: 8px;
+      background: #14b8a6;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid #ccfbf1;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--subtle);
+    }
+
+    .hero-badges span {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    /* Products Grid */
+    .section {
+      padding: 24px 0 56px;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-fin {
+      background: var(--fin-soft);
+      color: var(--fin);
+    }
+
+    .tag-etsy {
+      background: var(--etsy-soft);
+      color: var(--etsy);
+    }
+
+    .tag-soon {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .status {
+      font-size: 0.75rem;
+      color: var(--subtle);
+      font-weight: 500;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .features {
+      list-style: none;
+      margin-bottom: 22px;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .features li {
+      padding: 4px 0;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .features li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .meta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+    }
+
+    .meta-links a {
+      color: var(--subtle);
+      text-decoration: none;
+    }
+
+    .meta-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .note {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* Privacy / Principles Strip */
+    .principles {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .principle h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .principle p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      font-size: 0.86rem;
+      color: var(--subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 48px 0 36px;
+      }
+      .nav-links {
+        gap: 14px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-mark">G</span>
+        <span>GlennWorks</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#tools">Tools</a>
+        <a href="https://polar.sh/glennworks/portal" target="_blank" rel="noreferrer">Customer Portal</a>
+        <a href="mailto:byglennworks@gmail.com">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">100% Local-First Browser Utilities</div>
+      <h1>Small tools that fix messy spreadsheets in one click.</h1>
+      <p>
+        GlennWorks builds lightweight Chrome extensions that clean, normalize, and export real-world tables and CSVs directly inside your browser — zero servers, zero data uploads.
+      </p>
+      <div class="hero-badges">
+        <span>No external servers</span>
+        <span>Formula-ready .xlsx exports</span>
+        <span>One-time lifetime licenses</span>
+      </div>
+    </section>
+
+    <section class="section" id="tools">
+      <div class="section-title">Products</div>
+      <div class="grid">
+
+        <!-- Product 1: FinSheet Clean -->
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="tag tag-fin">Finance &amp; Research</span>
+              <span class="status">Chrome Extension</span>
+            </div>
+            <h2>FinSheet Clean</h2>
+            <p>
+              Extract and normalize financial tables from Yahoo Finance, Finviz, SEC EDGAR, and Naver Pay Securities into clean, calculation-ready spreadsheets.
+            </p>
+            <ul class="features">
+              <li>Converts M/B/K/T and parenthetical negatives to pure numbers</li>
+              <li>Handles multi-row merged headers cleanly</li>
+              <li>Exports .xlsx, UTF-8 BOM .csv, and TSV clipboard</li>
+            </ul>
+          </div>
+          <div class="card-footer">
+            <!-- TODO: Replace href with your published Chrome Web Store URL -->
+            <a class="btn btn-primary" href="#" target="_blank" rel="noreferrer">Chrome Web Store (Coming Live)</a>
+            <div class="meta-links">
+              <a href="https://github.com/ilangs/finsheet-clean-legal/blob/main/TERMS.md" target="_blank" rel="noreferrer">Terms</a>
+              <a href="https://github.com/ilangs/finsheet-clean-legal/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy</a>
+              <a href="mailto:byglennworks+finsheet@gmail.com">Support</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Product 2: OrderClean for Etsy Sellers -->
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="tag tag-etsy">E-commerce Sellers</span>
+              <span class="status">Chrome Extension</span>
+            </div>
+            <h2>OrderClean for Etsy Sellers</h2>
+            <p>
+              Drop messy order CSV files to preserve leading zeros, fix scientific notation on tracking numbers, and convert currency columns into pure Excel numbers.
+            </p>
+            <ul class="features">
+              <li>Protects ZIP codes, Order IDs, and 20-digit tracking numbers</li>
+              <li>Normalizes dates to ISO YYYY-MM-DD and UTF-8 names</li>
+              <li>Optional one-row-per-order summary sheet (.xlsx)</li>
+            </ul>
+          </div>
+          <div class="card-footer">
+            <!-- TODO: Replace href with your published Chrome Web Store URL -->
+            <a class="btn btn-primary" href="#" target="_blank" rel="noreferrer">Chrome Web Store (In Review)</a>
+            <div class="meta-links">
+              <!-- TODO: Update with your OrderClean GitHub legal URLs -->
+              <a href="#" target="_blank" rel="noreferrer">Terms</a>
+              <a href="#" target="_blank" rel="noreferrer">Privacy</a>
+              <a href="mailto:byglennworks+etsy@gmail.com">Support</a>
+            </div>
+            <div class="note">Independent tool. Not affiliated with or endorsed by Etsy, Inc.</div>
+          </div>
+        </article>
+
+        <!-- Upcoming Slot -->
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="tag tag-soon">On the Roadmap</span>
+              <span class="status">Coming Soon</span>
+            </div>
+            <h2>More Vertical Cleaners</h2>
+            <p>
+              Focused browser utilities for Shopify order CSVs, freelance job boards, and seller back-office exports — built on the same local-only engine.
+            </p>
+            <ul class="features">
+              <li>No account creation required</li>
+              <li>Built for recurring bookkeeping &amp; research workflows</li>
+              <li>Transparent one-time Pro upgrades via Polar</li>
+            </ul>
+          </div>
+          <div class="card-footer">
+            <span class="btn btn-disabled">In Development</span>
+            <div class="meta-links">
+              <a href="mailto:byglennworks@gmail.com">Request a format</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="principles">
+      <div class="principle">
+        <h3>Local Processing Only</h3>
+        <p>Your tables and CSV files never leave your browser. No backend servers, no hidden uploads, and no analytics trackers.</p>
+      </div>
+      <div class="principle">
+        <h3>Built for Real Spreadsheets</h3>
+        <p>Proper cell types ensure leading zeros stay intact as text while currency and financial figures calculate immediately.</p>
+      </div>
+      <div class="principle">
+        <h3>Simple License Management</h3>
+        <p>Purchases and license keys are handled securely by Polar. Manage devices or download receipts anytime in the Customer Portal.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 GlennWorks. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="https://polar.sh/glennworks/portal" target="_blank" rel="noreferrer">Polar Customer Portal</a>
+        <a href="mailto:byglennworks@gmail.com">byglennworks@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
